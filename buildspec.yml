@@ -1,0 +1,41 @@
+version: 0.2
+
+# ============================================================
+# CONFIGURATION - Replace these with your own values
+# ============================================================
+# AWS_ACCOUNT_ID: Your 12-digit AWS account ID
+# AWS_REGION: Your AWS region (e.g., us-east-1, ap-northeast-1)
+# ECR_REPO_NAME: Your ECR repository name
+# CONTAINER_NAME: Your ECS container name from task definition
+# ============================================================
+
+env:
+  variables:
+    AWS_REGION: "<YOUR_AWS_REGION>"
+    ECR_REPO_NAME: "<YOUR_ECR_REPO_NAME>"
+    CONTAINER_NAME: "<YOUR_CONTAINER_NAME>"
+    IMAGE_NAME: "2048-game"
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - ECR_URI="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO_NAME}"
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_URI
+  build:
+    commands:
+      - echo Building the Docker image...
+      - docker build --platform linux/amd64 -t $IMAGE_NAME .
+      - echo Tagging the Docker image...
+      - docker tag $IMAGE_NAME:latest $ECR_URI:latest
+  post_build:
+    commands:
+      - echo Pushing the Docker image to Amazon ECR...
+      - docker push $ECR_URI:latest
+      - echo Creating imagedefinitions.json file for ECS deployment...
+      - echo "[{\"name\":\"$CONTAINER_NAME\",\"imageUri\":\"$ECR_URI:latest\"}]" > imagedefinitions.json
+
+artifacts:
+  files:
+    - imagedefinitions.json
