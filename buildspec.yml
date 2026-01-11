@@ -11,9 +11,9 @@ version: 0.2
 
 env:
   variables:
-    AWS_REGION: "<YOUR_AWS_REGION>"
-    ECR_REPO_NAME: "<YOUR_ECR_REPO_NAME>"
-    CONTAINER_NAME: "<YOUR_CONTAINER_NAME>"
+    AWS_REGION: "ap-northeast-1"
+    ECR_REPO_NAME: "2048-game-repo"
+    CONTAINER_NAME: "2048-container"
     IMAGE_NAME: "2048-game"
 
 phases:
